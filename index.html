@@ -1,1 +1,906 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StreakQuest AI" />
+  <title>StreakQuest AI — Daily Quests, Streaks & Rewards</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #192234;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --purple: #a78bfa;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    h3 { font-size: 0.95rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+    .small { font-size: 0.78rem; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .badge.green { background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.3); }
+    .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.3); }
+    .badge.danger { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
+    .badge.purple { background: rgba(167, 139, 250, 0.14); color: var(--purple); border-color: rgba(167, 139, 250, 0.3); }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+
+    button {
+      border: none; border-radius: 12px; padding: 10px 14px;
+      font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #34d399, #059669); color: #052e16; }
+    .btn-warn { background: rgba(251, 191, 36, 0.18); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px; text-align: center;
+    }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+
+    .day-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 10px 0; }
+    .day-pill {
+      padding: 8px 12px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--muted); font-weight: 700; font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .day-pill.active { background: var(--accent); color: #061322; border-color: transparent; }
+
+    .quest-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+    }
+    .quest-item.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.06); }
+    .quest-item.excused { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.06); }
+
+    .proof-thumb {
+      width: 100%; max-height: 180px; object-fit: cover;
+      border-radius: 10px; margin-top: 8px; border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 10px; width: 100%; background: var(--surface-2);
+      border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9, 13, 22, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); flex-direction: column;
+      gap: 2px; padding: 6px 4px; font-size: 0.72rem; border-radius: 10px;
+    }
+    .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="container" style="padding-top: 32px;">
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <span class="badge">⚡ StreakQuest AI</span>
+        <span class="badge green">PWA Ready</span>
+      </div>
+      <h1 style="margin-top: 12px;">Turn Your Week Into a Streak & Reward Game</h1>
+      <p class="muted" style="margin-top: 6px;">
+        Feed in your university timetable, online courses, cricket/project goals, play & rest/movie/outing days, and earn weekly rewards with photo proof.
+      </p>
+
+      <label>Email or Username</label>
+      <input id="authEmail" type="text" placeholder="waqar@streakquest.app" />
+
+      <label>Password (local profile lock)</label>
+      <input id="authPass" type="password" placeholder="Enter any password" />
+
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn-primary" style="flex: 1;" onclick="handleLogin()">Login & Load Quests</button>
+        <button class="btn-ghost" onclick="quickDemoLogin()">Quick Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden">
+    <div class="container">
+      <!-- Top Header -->
+      <div class="card">
+        <div class="between">
+          <div>
+            <div class="row">
+              <span class="badge" id="userBadge">Player</span>
+              <span class="badge purple" id="levelBadge">Lv. 1</span>
+            </div>
+            <h1 style="margin-top: 8px;">StreakQuest AI</h1>
+          </div>
+          <div class="row">
+            <button id="installBtn" class="btn-success btn-sm hidden" onclick="triggerInstall()">Install App</button>
+            <button class="btn-ghost btn-sm" onclick="logout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="muted small">Active Streak</div>
+            <div class="stat-val" id="streakCount">0d</div>
+          </div>
+          <div class="stat-box">
+            <div class="muted small">XP Earned</div>
+            <div class="stat-val" id="xpCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="muted small">Excuses Used</div>
+            <div class="stat-val" id="excuseCount" style="color: var(--warn);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: DAILY QUESTS -->
+      <div id="tab-quests">
+        <div class="card">
+          <div class="between">
+            <div>
+              <h2>Daily Quests (Mon–Sun)</h2>
+              <p class="muted small" id="dayStatusText">Complete tasks with photo proof or excuse emergencies with proof to keep your streak alive.</p>
+            </div>
+            <button class="btn-warn btn-sm" id="restDayToggleBtn" onclick="toggleDayRestMode()">Mark Rest/Outing</button>
+          </div>
+
+          <div class="day-pills" id="dayPills"></div>
+
+          <div class="between" style="margin-top: 8px;">
+            <span class="small muted" id="dayProgressLabel">0 / 0 completed</span>
+            <button class="btn-ghost btn-sm" onclick="openAddTaskModal()">+ Add Task</button>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="dayProgressFill" style="width: 0%;"></div></div>
+
+          <div id="questList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DATASET & AUTO-PLANNER -->
+      <div id="tab-planner" class="hidden">
+        <div class="card">
+          <h2>Routine & Dataset Auto-Generator</h2>
+          <p class="muted">
+            Provide your university timetable, online courses, project sprints, daily play/cricket/fresh-mind slots, and flexible rest/movie/outing rules. Tapping generate builds Monday–Sunday tasks automatically.
+          </p>
+
+          <label>University Timetable (Days, Times & Subjects)</label>
+          <textarea id="dsUni" placeholder="Mon–Fri classes, labs, project/assignment hours..."></textarea>
+
+          <label>Online Courses Record (Platform, Course & Target)</label>
+          <textarea id="dsCourses" placeholder="Coursera Deep Learning, IELTS prep, coding practice..."></textarea>
+
+          <label>Project & Play / Fresh-Mind Routine</label>
+          <textarea id="dsProjectPlay" placeholder="Cricket rock-wicket vision sprints, daily cricket/play, fresh-mind breaks..."></textarea>
+
+          <div class="row">
+            <div style="flex: 1;">
+              <label>Rest / Movie / Outing Cadence</label>
+              <select id="dsRestCadence">
+                <option value="biweekly">1 Rest/Movie/Outing Day every 2 weeks</option>
+                <option value="weekly">1 Rest/Movie/Outing Day every 1 week</option>
+                <option value="light_workload">Flexible rest/movie/outing day when workload is light</option>
+              </select>
+            </div>
+            <div style="flex: 1;">
+              <label>Preferred Rest / Outing Day</label>
+              <select id="dsRestDay">
+                <option value="Sun">Sunday</option>
+                <option value="Sat">Saturday</option>
+                <option value="Fri">Friday</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 14px;">
+            <button class="btn-primary" style="flex: 1;" onclick="generateWeeklyTasksFromDataset()">⚡ Generate Mon–Sun Quests</button>
+            <button class="btn-ghost" onclick="saveDatasetOnly()">Save Dataset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WEEKLY REWARDS -->
+      <div id="tab-rewards" class="hidden">
+        <div class="card">
+          <div class="between">
+            <h2>Weekly Boss Rewards</h2>
+            <span class="badge green">Streak Protected</span>
+          </div>
+          <p class="muted" style="margin-bottom: 10px;">
+            Finish your weekly quest target (using photo-verified completions or valid photo-excused emergencies) to unlock your reward.
+          </p>
+          <div id="rewardsList"></div>
+          <button class="btn-ghost btn-sm" style="margin-top: 12px;" onclick="addRewardPrompt()">+ Add Custom Weekly Reward</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: INSTALL & GUIDE -->
+      <div id="tab-guide" class="hidden">
+        <div class="card">
+          <h2>Install on Mobile & How Streak Shield Works</h2>
+          <p class="muted" style="margin-top: 6px;">
+            <strong>Android (Chrome):</strong> Open your HTTPS link in Chrome → tap <strong>⋮</strong> → <strong>Install app</strong> (or <strong>Add to Home screen</strong>).
+          </p>
+          <p class="muted" style="margin-top: 8px;">
+            <strong>iPhone (Safari):</strong> Open your HTTPS link in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.
+          </p>
+          <p class="muted" style="margin-top: 8px;">
+            <strong>Emergency / Excuse Photo Rule:</strong> Illness, minor injury/accident, or urgent unexpected events can be excused with a photo proof so your streak is not wiped out.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="quests" onclick="switchTab('quests', this)">🎯<span>Quests</span></button>
+    <button class="nav-btn" data-tab="planner" onclick="switchTab('planner', this)">🧠<span>Dataset AI</span></button>
+    <button class="nav-btn" data-tab="rewards" onclick="switchTab('rewards', this)">🏆<span>Rewards</span></button>
+    <button class="nav-btn" data-tab="guide" onclick="switchTab('guide', this)">📱<span>Install</span></button>
+  </nav>
+
+  <!-- PROOF / EXCUSE MODAL -->
+  <div id="proofModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="between">
+        <h3 id="modalTitle">Submit Photo Proof</h3>
+        <button class="btn-ghost btn-sm" onclick="closeModal('proofModal')">✕</button>
+      </div>
+      <p class="muted small" id="modalDesc" style="margin-top: 6px;"></p>
+
+      <div id="excuseReasonBox" class="hidden">
+        <label>Emergency / Excuse Reason (Protects Streak)</label>
+        <select id="excuseReason">
+          <option value="Illness / Fever">Illness / Fever</option>
+          <option value="Accident / Injury">Accident / Injury</option>
+          <option value="Urgent Family / Travel Event">Urgent Family / Travel Event</option>
+          <option value="Planned Rest / Outing / Movie Day">Planned Rest / Outing / Movie Day</option>
+        </select>
+      </div>
+
+      <label>Attach Photo Proof (Camera or Gallery)</label>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" onchange="previewPhoto(event)" />
+      <img id="photoPreview" class="proof-thumb hidden" alt="Photo proof preview" />
+
+      <label>Note (Optional)</label>
+      <input id="proofNote" type="text" placeholder="e.g., Finished video + lab notes / doctor slip / rest day..." />
+
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn-primary" style="flex: 1;" id="modalConfirmBtn" onclick="confirmProofAction()">Confirm</button>
+        <button class="btn-ghost" onclick="closeModal('proofModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TASK MODAL -->
+  <div id="addTaskModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="between">
+        <h3>Add Custom Quest</h3>
+        <button class="btn-ghost btn-sm" onclick="closeModal('addTaskModal')">✕</button>
+      </div>
+      <label>Day</label>
+      <select id="newTaskDay">
+        <option>Mon</option><option>Tue</option><option>Wed</option>
+        <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+      </select>
+      <label>Category</label>
+      <select id="newTaskCategory">
+        <option>University</option>
+        <option>Online Course</option>
+        <option>Project / Cricket Vision</option>
+        <option>Cricket / Play / Fresh Mind</option>
+        <option>Rest / Movie / Outing</option>
+      </select>
+      <label>Quest Title</label>
+      <input id="newTaskTitle" type="text" placeholder="e.g., Coursera Deep Learning Week 1 Notes" />
+      <label>XP Value</label>
+      <input id="newTaskXp" type="number" value="40" min="10" max="200" />
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn-success" style="flex: 1;" onclick="createCustomTask()">Add Quest</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const STORAGE_KEY = "streakquest_ai_v2_state";
+    let deferredPrompt = null;
+    let activeDay = DAYS[(new Date().getDay() + 6) % 7] || "Mon";
+    let modalContext = { taskId: null, mode: "complete", photoData: "" };
+
+    function defaultState(userEmail = "waqar@streakquest.app") {
+      return {
+        user: { email: userEmail, loggedIn: true },
+        streak: 1,
+        xp: 0,
+        excusesUsed: 0,
+        restDays: { Sun: false },
+        dataset: {
+          uni: "Mon–Fri BS AI / CS classes & labs; afternoon/evening free blocks for sprints and assignments.",
+          courses: "Coursera Deep Learning Specialization, IELTS preparation, and Python/ML coding drills.",
+          projectPlay: "Cricket rock-wicket & speed/pose CV project sprints + daily cricket/play & fresh-mind breaks.",
+          restCadence: "biweekly",
+          restDay: "Sun"
+        },
+        tasks: buildDefaultTasks("biweekly", "Sun"),
+        rewards: [
+          { id: "w1", week: "Week 1", title: "Buy a Hoodie for Myself", target: 5, claimed: false },
+          { id: "w2", week: "Week 2", title: "Movie / Outing Treat With Friends", target: 5, claimed: false },
+          { id: "w3", week: "Week 3", title: "New Cricket / Tech Gear Upgrade", target: 5, claimed: false }
+        ]
+      };
+    }
+
+    function buildDefaultTasks(cadence, restDay) {
+      const base = [
+        { day: "Mon", cat: "University", title: "AI Lab, Linear Algebra & DB review + notes", xp: 40 },
+        { day: "Mon", cat: "Online Course", title: "Coursera Deep Learning lesson & summary", xp: 50 },
+        { day: "Mon", cat: "Cricket / Play / Fresh Mind", title: "Evening cricket / play & fresh-mind unwind", xp: 30 },
+
+        { day: "Tue", cat: "University", title: "AI & Calculus class notes + problem set", xp: 40 },
+        { day: "Tue", cat: "Project / Cricket Vision", title: "Cricket Vision sprint: OpenCV & wicket/ball setup", xp: 60 },
+        { day: "Tue", cat: "Cricket / Play / Fresh Mind", title: "Play / friends / video edit relaxation block", xp: 30 },
+
+        { day: "Wed", cat: "University", title: "Tech Writing & DB Lab wrap-up", xp: 40 },
+        { day: "Wed", cat: "Online Course", title: "Coursera quiz/lab + IELTS vocab/listening drill", xp: 50 },
+        { day: "Wed", cat: "Cricket / Play / Fresh Mind", title: "Evening play / fresh-mind break", xp: 30 },
+
+        { day: "Thu", cat: "University", title: "SE, Linear Algebra & Tech Writing assignments", xp: 40 },
+        { day: "Thu", cat: "Online Course", title: "IELTS practice + Coursera concept review", xp: 45 },
+        { day: "Thu", cat: "Cricket / Play / Fresh Mind", title: "Play / chill time to recharge", xp: 30 },
+
+        { day: "Fri", cat: "University", title: "Calculus & SE weekly wrap-up", xp: 35 },
+        { day: "Fri", cat: "Project / Cricket Vision", title: "Cricket Vision sprint: tracking & speed/pose logic", xp: 60 },
+        { day: "Fri", cat: "Cricket / Play / Fresh Mind", title: "Cricket match / play with friends", xp: 35 },
+
+        { day: "Sat", cat: "Project / Cricket Vision", title: "Record cricket clips & push GitHub progress", xp: 55 },
+        { day: "Sat", cat: "Online Course", title: "Coursera catch-up & weekly study log", xp: 45 },
+
+        { day: "Sun", cat: "Rest / Movie / Outing", title: cadence === "weekly" ? "Weekly Rest / Movie / Outing Day" : "Flexible Outing / Movie / Reset Day (if workload light)", xp: 30 }
+      ];
+
+      return base.map((t, idx) => ({
+        id: "q_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+        day: t.day === restDay && t.cat !== "Rest / Movie / Outing" ? t.day : t.day,
+        category: t.cat,
+        title: t.title,
+        xp: t.xp,
+        status: "pending", // pending | completed | excused
+        proofPhoto: "",
+        note: "",
+        reason: ""
+      }));
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function handleLogin() {
+      const email = (document.getElementById("authEmail").value || "").trim() || "waqar@streakquest.app";
+      state.user = { email, loggedIn: true };
+      saveState();
+      showApp();
+    }
+
+    function quickDemoLogin() {
+      state.user = { email: "waqar@streakquest.app", loggedIn: true };
+      saveState();
+      showApp();
+    }
+
+    function logout() {
+      state.user.loggedIn = false;
+      saveState();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      hydrateDatasetForm();
+      renderAll();
+    }
+
+    function switchTab(tabName, btnEl) {
+      ["quests", "planner", "rewards", "guide"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function renderAll() {
+      document.getElementById("userBadge").textContent = state.user.email || "Player";
+      const level = Math.floor(state.xp / 150) + 1;
+      document.getElementById("levelBadge").textContent = "Lv. " + level;
+      document.getElementById("streakCount").textContent = state.streak + "d";
+      document.getElementById("xpCount").textContent = state.xp;
+      document.getElementById("excuseCount").textContent = state.excusesUsed;
+
+      renderDayPills();
+      renderDayQuests();
+      renderRewards();
+    }
+
+    function renderDayPills() {
+      const pillsEl = document.getElementById("dayPills");
+      pillsEl.innerHTML = "";
+      DAYS.forEach(d => {
+        const dayTasks = state.tasks.filter(t => t.day === d);
+        const resolved = dayTasks.filter(t => t.status !== "pending").length;
+        const isRest = !!state.restDays[d];
+        const btn = document.createElement("button");
+        btn.className = "day-pill" + (d === activeDay ? " active" : "");
+        btn.textContent = `${d} ${isRest ? "🌴" : dayTasks.length ? `(${resolved}/${dayTasks.length})` : ""}`;
+        btn.onclick = () => { activeDay = d; renderAll(); };
+        pillsEl.appendChild(btn);
+      });
+
+      const isRestToday = !!state.restDays[activeDay];
+      document.getElementById("restDayToggleBtn").textContent = isRestToday ? "Unmark Rest/Outing" : "Mark Rest/Outing";
+      document.getElementById("dayStatusText").textContent = isRestToday
+        ? `${activeDay} is marked as a Rest / Movie / Outing day — your streak is safe.`
+        : `Showing ${activeDay} quests. Complete with photo proof or excuse emergencies with proof.`;
+    }
+
+    function toggleDayRestMode() {
+      state.restDays[activeDay] = !state.restDays[activeDay];
+      if (state.restDays[activeDay]) {
+        state.xp += 15;
+      }
+      saveState();
+    }
+
+    function renderDayQuests() {
+      const listEl = document.getElementById("questList");
+      const dayTasks = state.tasks.filter(t => t.day === activeDay);
+      const resolvedCount = dayTasks.filter(t => t.status !== "pending").length;
+      const pct = dayTasks.length ? Math.round((resolvedCount / dayTasks.length) * 100) : 100;
+
+      document.getElementById("dayProgressLabel").textContent = `${resolvedCount} / ${dayTasks.length} resolved on ${activeDay}`;
+      document.getElementById("dayProgressFill").style.width = pct + "%";
+
+      if (!dayTasks.length) {
+        listEl.innerHTML = `<div class="quest-item"><p class="muted">No quests on ${activeDay}. Add one or generate from your Dataset AI tab.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayTasks.map(task => {
+        const statusBadge =
+          task.status === "completed" ? `<span class="badge green">✓ Photo Verified (+${task.xp} XP)</span>` :
+          task.status === "excused" ? `<span class="badge warn">🛡 Excused: ${task.reason || "Emergency"}</span>` :
+          `<span class="badge">+${task.xp} XP</span>`;
+
+        const cardClass =
+          task.status === "completed" ? "quest-item done" :
+          task.status === "excused" ? "quest-item excused" : "quest-item";
+
+        const proofHtml = task.proofPhoto
+          ? `<img src="${task.proofPhoto}" class="proof-thumb" alt="Task proof" />`
+          : "";
+
+        const noteHtml = task.note
+          ? `<p class="muted small" style="margin-top: 6px;">Note: ${escapeHtml(task.note)}</p>`
+          : "";
+
+        const actionsHtml = task.status === "pending"
+          ? `<div class="row" style="margin-top: 10px;">
+               <button class="btn-success btn-sm" style="flex: 1;" onclick="openProofModal('${task.id}', 'complete')">📸 Complete (Photo Proof)</button>
+               <button class="btn-warn btn-sm" onclick="openProofModal('${task.id}', 'excuse')">🛡 Excuse / Emergency</button>
+             </div>`
+          : `<div class="row" style="margin-top: 8px;">
+               <button class="btn-ghost btn-sm" onclick="resetTask('${task.id}')">Reset</button>
+             </div>`;
+
+        return `
+          <div class="${cardClass}">
+            <div class="between">
+              <span class="badge purple">${escapeHtml(task.category)}</span>
+              ${statusBadge}
+            </div>
+            <h3 style="margin-top: 8px;">${escapeHtml(task.title)}</h3>
+            ${noteHtml}
+            ${proofHtml}
+            ${actionsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openProofModal(taskId, mode) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      modalContext = { taskId, mode, photoData: "" };
+
+      document.getElementById("photoInput").value = "";
+      document.getElementById("proofNote").value = "";
+      document.getElementById("photoPreview").src = "";
+      document.getElementById("photoPreview").classList.add("hidden");
+
+      if (mode === "complete") {
+        document.getElementById("modalTitle").textContent = "Complete Quest With Photo Proof";
+        document.getElementById("modalDesc").textContent = `Upload or snap a photo for "${task.title}" to earn +${task.xp} XP and boost your streak.`;
+        document.getElementById("excuseReasonBox").classList.add("hidden");
+        document.getElementById("modalConfirmBtn").textContent = "Mark Completed";
+        document.getElementById("modalConfirmBtn").className = "btn-success";
+      } else {
+        document.getElementById("modalTitle").textContent = "Excuse Task With Photo Proof (Streak Shield)";
+        document.getElementById("modalDesc").textContent = `Illness, accident, or urgent event? Attach photo proof so "${task.title}" is excused without breaking your streak.`;
+        document.getElementById("excuseReasonBox").classList.remove("hidden");
+        document.getElementById("modalConfirmBtn").textContent = "Excuse & Keep Streak";
+        document.getElementById("modalConfirmBtn").className = "btn-warn";
+      }
+
+      document.getElementById("proofModal").classList.add("open");
+    }
+
+    function previewPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        modalContext.photoData = reader.result;
+        const img = document.getElementById("photoPreview");
+        img.src = reader.result;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function confirmProofAction() {
+      const task = state.tasks.find(t => t.id === modalContext.taskId);
+      if (!task) return;
+
+      const note = document.getElementById("proofNote").value.trim();
+      task.proofPhoto = modalContext.photoData || "";
+      task.note = note;
+
+      if (modalContext.mode === "complete") {
+        if (task.status !== "completed") {
+          task.status = "completed";
+          state.xp += task.xp;
+          state.streak += 1;
+        }
+      } else {
+        const reason = document.getElementById("excuseReason").value;
+        if (task.status !== "excused") {
+          task.status = "excused";
+          task.reason = reason;
+          state.excusesUsed += 1;
+          // Streak is preserved (not reset)
+        }
+      }
+
+      closeModal("proofModal");
+      saveState();
+    }
+
+    function resetTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (task.status === "completed") state.xp = Math.max(0, state.xp - task.xp);
+      if (task.status === "excused") state.excusesUsed = Math.max(0, state.excusesUsed - 1);
+      task.status = "pending";
+      task.proofPhoto = "";
+      task.note = "";
+      task.reason = "";
+      saveState();
+    }
+
+    function openAddTaskModal() {
+      document.getElementById("newTaskDay").value = activeDay;
+      document.getElementById("newTaskTitle").value = "";
+      document.getElementById("addTaskModal").classList.add("open");
+    }
+
+    function createCustomTask() {
+      const title = document.getElementById("newTaskTitle").value.trim();
+      if (!title) return;
+      state.tasks.push({
+        id: "q_custom_" + Date.now(),
+        day: document.getElementById("newTaskDay").value,
+        category: document.getElementById("newTaskCategory").value,
+        title,
+        xp: Number(document.getElementById("newTaskXp").value) || 35,
+        status: "pending",
+        proofPhoto: "",
+        note: "",
+        reason: ""
+      });
+      closeModal("addTaskModal");
+      saveState();
+    }
+
+    function hydrateDatasetForm() {
+      document.getElementById("dsUni").value = state.dataset.uni || "";
+      document.getElementById("dsCourses").value = state.dataset.courses || "";
+      document.getElementById("dsProjectPlay").value = state.dataset.projectPlay || "";
+      document.getElementById("dsRestCadence").value = state.dataset.restCadence || "biweekly";
+      document.getElementById("dsRestDay").value = state.dataset.restDay || "Sun";
+    }
+
+    function saveDatasetOnly() {
+      state.dataset = {
+        uni: document.getElementById("dsUni").value.trim(),
+        courses: document.getElementById("dsCourses").value.trim(),
+        projectPlay: document.getElementById("dsProjectPlay").value.trim(),
+        restCadence: document.getElementById("dsRestCadence").value,
+        restDay: document.getElementById("dsRestDay").value
+      };
+      saveState();
+      alert("Dataset saved!");
+    }
+
+    function generateWeeklyTasksFromDataset() {
+      saveDatasetOnly();
+      const { uni, courses, projectPlay, restCadence, restDay } = state.dataset;
+      const generated = [];
+
+      const uniLines = uni.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      const courseLines = courses.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      const projLines = projectPlay.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+
+      DAYS.forEach((day, idx) => {
+        if (day === restDay && restCadence === "weekly") {
+          generated.push({
+            id: "gen_" + day + "_rest_" + idx,
+            day,
+            category: "Rest / Movie / Outing",
+            title: "Scheduled Weekly Rest / Movie / Outing Day",
+            xp: 35,
+            status: "pending",
+            proofPhoto: "",
+            note: "",
+            reason: ""
+          });
+          return;
+        }
+
+        if (day !== "Sat" && day !== "Sun") {
+          const uItem = uniLines[idx % Math.max(1, uniLines.length)] || "University lectures & lab prep";
+          generated.push({
+            id: "gen_" + day + "_uni_" + idx,
+            day,
+            category: "University",
+            title: uItem,
+            xp: 40,
+            status: "pending",
+            proofPhoto: "",
+            note: "",
+            reason: ""
+          });
+        }
+
+        const cItem = courseLines[idx % Math.max(1, courseLines.length)] || "Online course study & practice";
+        generated.push({
+          id: "gen_" + day + "_course_" + idx,
+          day,
+          category: "Online Course",
+          title: cItem,
+          xp: 50,
+          status: "pending",
+          proofPhoto: "",
+          note: "",
+          reason: ""
+        });
+
+        const pItem = projLines[idx % Math.max(1, projLines.length)] || "Project sprint & cricket/play fresh-mind session";
+        generated.push({
+          id: "gen_" + day + "_proj_" + idx,
+          day,
+          category: day === "Sat" || day === "Sun" ? "Rest / Movie / Outing" : "Project / Cricket Vision",
+          title: pItem,
+          xp: 45,
+          status: "pending",
+          proofPhoto: "",
+          note: "",
+          reason: ""
+        });
+      });
+
+      state.tasks = generated;
+      saveState();
+      switchTab("quests", document.querySelector('.nav-btn[data-tab="quests"]'));
+    }
+
+    function renderRewards() {
+      const resolvedTotal = state.tasks.filter(t => t.status !== "pending").length;
+      const listEl = document.getElementById("rewardsList");
+      listEl.innerHTML = state.rewards.map(r => {
+        const unlocked = resolvedTotal >= r.target;
+        return `
+          <div class="quest-item ${r.claimed ? "done" : ""}">
+            <div class="between">
+              <span class="badge purple">${escapeHtml(r.week)}</span>
+              <span class="badge ${unlocked ? "green" : "warn"}">${resolvedTotal}/${r.target} Quests</span>
+            </div>
+            <h3 style="margin-top: 8px;">🎁 ${escapeHtml(r.title)}</h3>
+            <div class="row" style="margin-top: 10px;">
+              ${r.claimed
+                ? `<span class="badge green">Reward Claimed</span>`
+                : `<button class="btn-success btn-sm" ${unlocked ? "" : "disabled style='opacity:0.45;'"} onclick="claimReward('${r.id}')">
+                     ${unlocked ? "Unlock & Claim Reward" : "Complete More Quests to Unlock"}
+                   </button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function claimReward(id) {
+      const r = state.rewards.find(item => item.id === id);
+      if (!r) return;
+      r.claimed = true;
+      state.xp += 100;
+      saveState();
+    }
+
+    function addRewardPrompt() {
+      const week = prompt("Week label (e.g., Week 4):", "Week 4");
+      if (!week) return;
+      const title = prompt("Reward title (e.g., Buy a new book or outing):", "Weekend Outing Treat");
+      if (!title) return;
+      state.rewards.push({
+        id: "r_" + Date.now(),
+        week: week.trim(),
+        title: title.trim(),
+        target: 5,
+        claimed: false
+      });
+      saveState();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // PWA install prompt & manifest setup
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").classList.remove("hidden");
+    });
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").classList.add("hidden");
+    }
+
+    (function setupManifest() {
+      const manifest = {
+        name: "StreakQuest AI",
+        short_name: "StreakQuest",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#090d16",
+        theme_color: "#090d16",
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Ctext x='50' y='64' font-size='50' text-anchor='middle'%3E⚡%3C/text%3E%3C/svg%3E",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    if (state.user && state.user.loggedIn) {
+      showApp();
+    }
+  </script>
+</body>
+</html>
