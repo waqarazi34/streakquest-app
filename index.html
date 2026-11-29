@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="StreakQuest AI" />
-  <title>StreakQuest AI — Daily Quests, Streaks & Rewards</title>
+  <title>StreakQuest AI — Flexible Streaks, Quests & Rewards</title>
   <style>
     :root {
       --bg: #090d16;
@@ -35,7 +34,7 @@
       padding-bottom: 84px;
     }
 
-    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
     .card {
       background: rgba(17, 24, 39, 0.92);
       border: 1px solid var(--border);
@@ -45,7 +44,7 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -74,7 +73,7 @@
       font-size: 0.9rem;
       font-family: inherit;
     }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 84px; resize: vertical; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
 
     button {
@@ -161,15 +160,15 @@
     <div class="card">
       <div class="row" style="justify-content: space-between;">
         <span class="badge">⚡ StreakQuest AI</span>
-        <span class="badge green">PWA Ready</span>
+        <span class="badge green">Adaptable PWA</span>
       </div>
-      <h1 style="margin-top: 12px;">Turn Your Week Into a Streak & Reward Game</h1>
+      <h1 style="margin-top: 12px;">Flexible Streaks, Routines & Rewards</h1>
       <p class="muted" style="margin-top: 6px;">
-        Feed in your university timetable, online courses, cricket/project goals, play & rest/movie/outing days, and earn weekly rewards with photo proof.
+        Update your classes, courses, projects, 3–5 PM play/study slot, exam periods, and rest/outing days anytime as your routine evolves.
       </p>
 
       <label>Email or Username</label>
-      <input id="authEmail" type="text" placeholder="waqar@streakquest.app" />
+      <input id="authEmail" type="text" placeholder="player@streakquest.app" />
 
       <label>Password (local profile lock)</label>
       <input id="authPass" type="password" placeholder="Enter any password" />
@@ -191,6 +190,7 @@
             <div class="row">
               <span class="badge" id="userBadge">Player</span>
               <span class="badge purple" id="levelBadge">Lv. 1</span>
+              <span class="badge warn" id="modeBadge">Standard Mode</span>
             </div>
             <h1 style="margin-top: 8px;">StreakQuest AI</h1>
           </div>
@@ -198,6 +198,11 @@
             <button id="installBtn" class="btn-success btn-sm hidden" onclick="triggerInstall()">Install App</button>
             <button class="btn-ghost btn-sm" onclick="logout()">Logout</button>
           </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <button class="btn-ghost btn-sm" id="afternoonToggleBtn" onclick="toggleAfternoonMode()">3–5 PM: Play / Fresh Mind</button>
+          <button class="btn-warn btn-sm" id="examToggleBtn" onclick="toggleExamMode()">Exam Mode: OFF</button>
         </div>
 
         <div class="stats-grid">
@@ -239,22 +244,29 @@
         </div>
       </div>
 
-      <!-- TAB 2: DATASET & AUTO-PLANNER -->
+      <!-- TAB 2: DATASET & PRESETS -->
       <div id="tab-planner" class="hidden">
         <div class="card">
-          <h2>Routine & Dataset Auto-Generator</h2>
-          <p class="muted">
-            Provide your university timetable, online courses, project sprints, daily play/cricket/fresh-mind slots, and flexible rest/movie/outing rules. Tapping generate builds Monday–Sunday tasks automatically.
+          <div class="between">
+            <h2>Adaptable Routine & Presets</h2>
+            <select id="presetSelect" style="width: auto; min-width: 190px;" onchange="switchPreset(this.value)">
+              <option value="standard">Preset: Standard Routine</option>
+              <option value="exams">Preset: Exam / Midterms Phase</option>
+              <option value="next_phase">Preset: Next Semester / New Track</option>
+            </select>
+          </div>
+          <p class="muted" style="margin-top: 6px;">
+            Edit any box below whenever your classes, courses, projects, or exam schedule change, then tap <strong>Generate Mon–Sun Quests</strong>.
           </p>
 
-          <label>University Timetable (Days, Times & Subjects)</label>
-          <textarea id="dsUni" placeholder="Mon–Fri classes, labs, project/assignment hours..."></textarea>
+          <label>Classes / Timetable & Exam Focus</label>
+          <textarea id="dsUni" placeholder="e.g., Mon–Fri morning/midday classes, labs, or current exam revision subjects..."></textarea>
 
-          <label>Online Courses Record (Platform, Course & Target)</label>
-          <textarea id="dsCourses" placeholder="Coursera Deep Learning, IELTS prep, coding practice..."></textarea>
+          <label>Courses & Skill Tracks (Any Duration or Start Date)</label>
+          <textarea id="dsCourses" placeholder="e.g., Weekly online modules, coding/ML labs, language or skill practice..."></textarea>
 
-          <label>Project & Play / Fresh-Mind Routine</label>
-          <textarea id="dsProjectPlay" placeholder="Cricket rock-wicket vision sprints, daily cricket/play, fresh-mind breaks..."></textarea>
+          <label>Projects, 3–5 PM Play/Fresh-Mind Slot & Rest/Outing Rule</label>
+          <textarea id="dsProjectPlay" placeholder="e.g., Project sprints, 3–5 PM cricket/play or study swap, flexible rest/movie/outing days..."></textarea>
 
           <div class="row">
             <div style="flex: 1;">
@@ -277,7 +289,7 @@
 
           <div class="row" style="margin-top: 14px;">
             <button class="btn-primary" style="flex: 1;" onclick="generateWeeklyTasksFromDataset()">⚡ Generate Mon–Sun Quests</button>
-            <button class="btn-ghost" onclick="saveDatasetOnly()">Save Dataset</button>
+            <button class="btn-ghost" onclick="saveCurrentPreset()">Save Preset</button>
           </div>
         </div>
       </div>
@@ -290,7 +302,7 @@
             <span class="badge green">Streak Protected</span>
           </div>
           <p class="muted" style="margin-bottom: 10px;">
-            Finish your weekly quest target (using photo-verified completions or valid photo-excused emergencies) to unlock your reward.
+            Finish your weekly quest target (using photo-verified completions or valid photo-excused emergencies) to unlock your reward. Update rewards anytime as goals change.
           </p>
           <div id="rewardsList"></div>
           <button class="btn-ghost btn-sm" style="margin-top: 12px;" onclick="addRewardPrompt()">+ Add Custom Weekly Reward</button>
@@ -308,7 +320,10 @@
             <strong>iPhone (Safari):</strong> Open your HTTPS link in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.
           </p>
           <p class="muted" style="margin-top: 8px;">
-            <strong>Emergency / Excuse Photo Rule:</strong> Illness, minor injury/accident, or urgent unexpected events can be excused with a photo proof so your streak is not wiped out.
+            <strong>Changing Routines Later:</strong> Switch between <strong>Standard Routine</strong>, <strong>Exam / Midterms Phase</strong>, and <strong>Next Semester / New Track</strong> in the <strong>Routine</strong> tab without losing your streak or XP.
+          </p>
+          <p class="muted" style="margin-top: 8px;">
+            <strong>Emergency / Excuse Photo Rule:</strong> Illness, minor injury/accident, or urgent unexpected events can be excused with photo proof so your streak stays intact.
           </p>
         </div>
       </div>
@@ -318,7 +333,7 @@
   <!-- BOTTOM NAV -->
   <nav id="bottomNav" class="bottom-nav hidden">
     <button class="nav-btn active" data-tab="quests" onclick="switchTab('quests', this)">🎯<span>Quests</span></button>
-    <button class="nav-btn" data-tab="planner" onclick="switchTab('planner', this)">🧠<span>Dataset AI</span></button>
+    <button class="nav-btn" data-tab="planner" onclick="switchTab('planner', this)">🔄<span>Routine</span></button>
     <button class="nav-btn" data-tab="rewards" onclick="switchTab('rewards', this)">🏆<span>Rewards</span></button>
     <button class="nav-btn" data-tab="guide" onclick="switchTab('guide', this)">📱<span>Install</span></button>
   </nav>
@@ -347,7 +362,7 @@
       <img id="photoPreview" class="proof-thumb hidden" alt="Photo proof preview" />
 
       <label>Note (Optional)</label>
-      <input id="proofNote" type="text" placeholder="e.g., Finished video + lab notes / doctor slip / rest day..." />
+      <input id="proofNote" type="text" placeholder="e.g., Finished module + notes / doctor slip / rest day..." />
 
       <div class="row" style="margin-top: 14px;">
         <button class="btn-primary" style="flex: 1;" id="modalConfirmBtn" onclick="confirmProofAction()">Confirm</button>
@@ -370,14 +385,15 @@
       </select>
       <label>Category</label>
       <select id="newTaskCategory">
-        <option>University</option>
-        <option>Online Course</option>
-        <option>Project / Cricket Vision</option>
-        <option>Cricket / Play / Fresh Mind</option>
+        <option>Classes & Labs</option>
+        <option>Courses & Study</option>
+        <option>Project Sprint</option>
+        <option>3–5 PM Play / Fresh Mind</option>
         <option>Rest / Movie / Outing</option>
+        <option>Exam Prep</option>
       </select>
       <label>Quest Title</label>
-      <input id="newTaskTitle" type="text" placeholder="e.g., Coursera Deep Learning Week 1 Notes" />
+      <input id="newTaskTitle" type="text" placeholder="e.g., Weekly module lab & notes" />
       <label>XP Value</label>
       <input id="newTaskXp" type="number" value="40" min="10" max="200" />
       <div class="row" style="margin-top: 14px;">
@@ -388,73 +404,129 @@
 
   <script>
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const STORAGE_KEY = "streakquest_ai_v2_state";
+    const STORAGE_KEY = "streakquest_ai_flexible_v3";
     let deferredPrompt = null;
     let activeDay = DAYS[(new Date().getDay() + 6) % 7] || "Mon";
     let modalContext = { taskId: null, mode: "complete", photoData: "" };
 
-    function defaultState(userEmail = "waqar@streakquest.app") {
+    function defaultPresets() {
+      return {
+        standard: {
+          uni: "Mon–Fri scheduled classes, labs & coursework review; afternoon/evening study blocks",
+          courses: "Weekly online course videos, hands-on labs, practice quizzes & skill drills",
+          projectPlay: "Active project sprints & GitHub milestones; 15:00–17:00 play/fresh-mind or study swap; flexible rest/movie/outing day",
+          restCadence: "biweekly",
+          restDay: "Sun"
+        },
+        exams: {
+          uni: "Exam syllabus breakdown, past papers, formula/concept sheets & timed practice",
+          courses: "Pause heavy new modules or keep light review only during exam days",
+          projectPlay: "Light maintenance only; 15:00–17:00 adjustable revision/reset block; rest/outing after exam milestones",
+          restCadence: "light_workload",
+          restDay: "Sun"
+        },
+        next_phase: {
+          uni: "New semester timetable, lab schedule & core subject targets",
+          courses: "New course tracks, weekly milestones & skill goals",
+          projectPlay: "New project goals, 15:00–17:00 play/fresh-mind routine & rest/outing schedule",
+          restCadence: "weekly",
+          restDay: "Sun"
+        }
+      };
+    }
+
+    function defaultState(userEmail = "player@streakquest.app") {
+      const presets = defaultPresets();
       return {
         user: { email: userEmail, loggedIn: true },
         streak: 1,
         xp: 0,
         excusesUsed: 0,
+        afternoonMode: "play", // "play" | "study"
+        examMode: false,
+        activePreset: "standard",
+        presets,
         restDays: { Sun: false },
-        dataset: {
-          uni: "Mon–Fri BS AI / CS classes & labs; afternoon/evening free blocks for sprints and assignments.",
-          courses: "Coursera Deep Learning Specialization, IELTS preparation, and Python/ML coding drills.",
-          projectPlay: "Cricket rock-wicket & speed/pose CV project sprints + daily cricket/play & fresh-mind breaks.",
-          restCadence: "biweekly",
-          restDay: "Sun"
-        },
-        tasks: buildDefaultTasks("biweekly", "Sun"),
+        dataset: { ...presets.standard },
+        tasks: buildTasksFromConfig(presets.standard, "play", false),
         rewards: [
-          { id: "w1", week: "Week 1", title: "Buy a Hoodie for Myself", target: 5, claimed: false },
-          { id: "w2", week: "Week 2", title: "Movie / Outing Treat With Friends", target: 5, claimed: false },
-          { id: "w3", week: "Week 3", title: "New Cricket / Tech Gear Upgrade", target: 5, claimed: false }
+          { id: "w1", week: "Week 1", title: "Personal Reward Milestone 1", target: 5, claimed: false },
+          { id: "w2", week: "Week 2", title: "Movie / Outing / Break Treat", target: 5, claimed: false },
+          { id: "w3", week: "Week 3", title: "Skill / Gear / Hobby Upgrade", target: 5, claimed: false }
         ]
       };
     }
 
-    function buildDefaultTasks(cadence, restDay) {
-      const base = [
-        { day: "Mon", cat: "University", title: "AI Lab, Linear Algebra & DB review + notes", xp: 40 },
-        { day: "Mon", cat: "Online Course", title: "Coursera Deep Learning lesson & summary", xp: 50 },
-        { day: "Mon", cat: "Cricket / Play / Fresh Mind", title: "Evening cricket / play & fresh-mind unwind", xp: 30 },
+    function buildTasksFromConfig(cfg, afternoonMode, examMode) {
+      const uniLines = (cfg.uni || "").split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      const courseLines = (cfg.courses || "").split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      const projLines = (cfg.projectPlay || "").split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      const list = [];
 
-        { day: "Tue", cat: "University", title: "AI & Calculus class notes + problem set", xp: 40 },
-        { day: "Tue", cat: "Project / Cricket Vision", title: "Cricket Vision sprint: OpenCV & wicket/ball setup", xp: 60 },
-        { day: "Tue", cat: "Cricket / Play / Fresh Mind", title: "Play / friends / video edit relaxation block", xp: 30 },
+      DAYS.forEach((day, idx) => {
+        const isRestTarget = day === (cfg.restDay || "Sun");
+        const afternoonLabel = afternoonMode === "play"
+          ? "15:00–17:00 Play / Fresh-Mind Break (adjustable)"
+          : "15:00–17:00 Focused Study / Sprint Block (adjustable)";
 
-        { day: "Wed", cat: "University", title: "Tech Writing & DB Lab wrap-up", xp: 40 },
-        { day: "Wed", cat: "Online Course", title: "Coursera quiz/lab + IELTS vocab/listening drill", xp: 50 },
-        { day: "Wed", cat: "Cricket / Play / Fresh Mind", title: "Evening play / fresh-mind break", xp: 30 },
+        if (isRestTarget && cfg.restCadence === "weekly" && !examMode) {
+          list.push({
+            id: "t_" + day + "_rest_" + idx,
+            day,
+            category: "Rest / Movie / Outing",
+            title: "Weekly Rest / Movie / Outing Day",
+            xp: 35,
+            status: "pending",
+            proofPhoto: "",
+            note: "",
+            reason: ""
+          });
+          return;
+        }
 
-        { day: "Thu", cat: "University", title: "SE, Linear Algebra & Tech Writing assignments", xp: 40 },
-        { day: "Thu", cat: "Online Course", title: "IELTS practice + Coursera concept review", xp: 45 },
-        { day: "Thu", cat: "Cricket / Play / Fresh Mind", title: "Play / chill time to recharge", xp: 30 },
+        if (day !== "Sat" && day !== "Sun") {
+          const uText = uniLines[idx % Math.max(1, uniLines.length)] || (examMode ? "Exam revision & practice questions" : "Classes, labs & notes review");
+          list.push({
+            id: "t_" + day + "_uni_" + idx,
+            day,
+            category: examMode ? "Exam Prep" : "Classes & Labs",
+            title: uText,
+            xp: 40,
+            status: "pending",
+            proofPhoto: "",
+            note: "",
+            reason: ""
+          });
+        }
 
-        { day: "Fri", cat: "University", title: "Calculus & SE weekly wrap-up", xp: 35 },
-        { day: "Fri", cat: "Project / Cricket Vision", title: "Cricket Vision sprint: tracking & speed/pose logic", xp: 60 },
-        { day: "Fri", cat: "Cricket / Play / Fresh Mind", title: "Cricket match / play with friends", xp: 35 },
+        const cText = courseLines[idx % Math.max(1, courseLines.length)] || "Weekly course lesson, lab or practice";
+        list.push({
+          id: "t_" + day + "_course_" + idx,
+          day,
+          category: examMode ? "Exam Prep" : "Courses & Study",
+          title: cText,
+          xp: 50,
+          status: "pending",
+          proofPhoto: "",
+          note: "",
+          reason: ""
+        });
 
-        { day: "Sat", cat: "Project / Cricket Vision", title: "Record cricket clips & push GitHub progress", xp: 55 },
-        { day: "Sat", cat: "Online Course", title: "Coursera catch-up & weekly study log", xp: 45 },
+        const pText = projLines[idx % Math.max(1, projLines.length)] || "Project sprint & milestone check";
+        list.push({
+          id: "t_" + day + "_proj_" + idx,
+          day,
+          category: day === "Sat" || day === "Sun" ? "Rest / Movie / Outing" : "Project Sprint",
+          title: `${pText} • ${afternoonLabel}`,
+          xp: 45,
+          status: "pending",
+          proofPhoto: "",
+          note: "",
+          reason: ""
+        });
+      });
 
-        { day: "Sun", cat: "Rest / Movie / Outing", title: cadence === "weekly" ? "Weekly Rest / Movie / Outing Day" : "Flexible Outing / Movie / Reset Day (if workload light)", xp: 30 }
-      ];
-
-      return base.map((t, idx) => ({
-        id: "q_" + idx + "_" + Math.random().toString(36).slice(2, 6),
-        day: t.day === restDay && t.cat !== "Rest / Movie / Outing" ? t.day : t.day,
-        category: t.cat,
-        title: t.title,
-        xp: t.xp,
-        status: "pending", // pending | completed | excused
-        proofPhoto: "",
-        note: "",
-        reason: ""
-      }));
+      return list;
     }
 
     let state = loadState();
@@ -463,7 +535,17 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          presets: { ...base.presets, ...(parsed.presets || {}) },
+          dataset: { ...base.dataset, ...(parsed.dataset || {}) },
+          restDays: { ...base.restDays, ...(parsed.restDays || {}) },
+          tasks: Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : base.tasks,
+          rewards: Array.isArray(parsed.rewards) && parsed.rewards.length ? parsed.rewards : base.rewards
+        };
       } catch {
         return defaultState();
       }
@@ -475,14 +557,14 @@
     }
 
     function handleLogin() {
-      const email = (document.getElementById("authEmail").value || "").trim() || "waqar@streakquest.app";
+      const email = (document.getElementById("authEmail").value || "").trim() || "player@streakquest.app";
       state.user = { email, loggedIn: true };
       saveState();
       showApp();
     }
 
     function quickDemoLogin() {
-      state.user = { email: "waqar@streakquest.app", loggedIn: true };
+      state.user = { email: "player@streakquest.app", loggedIn: true };
       saveState();
       showApp();
     }
@@ -499,7 +581,7 @@
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
-      hydrateDatasetForm();
+      hydrateRoutineForm();
       renderAll();
     }
 
@@ -511,10 +593,32 @@
       if (btnEl) btnEl.classList.add("active");
     }
 
+    function toggleAfternoonMode() {
+      state.afternoonMode = state.afternoonMode === "play" ? "study" : "play";
+      state.tasks = buildTasksFromConfig(state.dataset, state.afternoonMode, state.examMode);
+      saveState();
+    }
+
+    function toggleExamMode() {
+      state.examMode = !state.examMode;
+      if (state.examMode) {
+        state.activePreset = "exams";
+        state.dataset = { ...state.presets.exams };
+        hydrateRoutineForm();
+      }
+      state.tasks = buildTasksFromConfig(state.dataset, state.afternoonMode, state.examMode);
+      saveState();
+    }
+
     function renderAll() {
       document.getElementById("userBadge").textContent = state.user.email || "Player";
       const level = Math.floor(state.xp / 150) + 1;
       document.getElementById("levelBadge").textContent = "Lv. " + level;
+      document.getElementById("modeBadge").textContent = state.examMode ? "Exam Mode: ON" : "Standard Mode";
+      document.getElementById("afternoonToggleBtn").textContent = state.afternoonMode === "play"
+        ? "3–5 PM: Play / Fresh Mind"
+        : "3–5 PM: Study / Sprint";
+      document.getElementById("examToggleBtn").textContent = state.examMode ? "Exam Mode: ON" : "Exam Mode: OFF";
       document.getElementById("streakCount").textContent = state.streak + "d";
       document.getElementById("xpCount").textContent = state.xp;
       document.getElementById("excuseCount").textContent = state.excusesUsed;
@@ -563,14 +667,14 @@
       document.getElementById("dayProgressFill").style.width = pct + "%";
 
       if (!dayTasks.length) {
-        listEl.innerHTML = `<div class="quest-item"><p class="muted">No quests on ${activeDay}. Add one or generate from your Dataset AI tab.</p></div>`;
+        listEl.innerHTML = `<div class="quest-item"><p class="muted">No quests on ${activeDay}. Add one or generate from your Routine tab.</p></div>`;
         return;
       }
 
       listEl.innerHTML = dayTasks.map(task => {
         const statusBadge =
           task.status === "completed" ? `<span class="badge green">✓ Photo Verified (+${task.xp} XP)</span>` :
-          task.status === "excused" ? `<span class="badge warn">🛡 Excused: ${task.reason || "Emergency"}</span>` :
+          task.status === "excused" ? `<span class="badge warn">🛡 Excused: ${escapeHtml(task.reason || "Emergency")}</span>` :
           `<span class="badge">+${task.xp} XP</span>`;
 
         const cardClass =
@@ -669,7 +773,6 @@
           task.status = "excused";
           task.reason = reason;
           state.excusesUsed += 1;
-          // Streak is preserved (not reset)
         }
       }
 
@@ -713,7 +816,8 @@
       saveState();
     }
 
-    function hydrateDatasetForm() {
+    function hydrateRoutineForm() {
+      document.getElementById("presetSelect").value = state.activePreset || "standard";
       document.getElementById("dsUni").value = state.dataset.uni || "";
       document.getElementById("dsCourses").value = state.dataset.courses || "";
       document.getElementById("dsProjectPlay").value = state.dataset.projectPlay || "";
@@ -721,86 +825,39 @@
       document.getElementById("dsRestDay").value = state.dataset.restDay || "Sun";
     }
 
-    function saveDatasetOnly() {
-      state.dataset = {
+    function switchPreset(presetKey) {
+      state.activePreset = presetKey;
+      state.examMode = presetKey === "exams";
+      state.dataset = { ...(state.presets[presetKey] || defaultPresets().standard) };
+      hydrateRoutineForm();
+      saveState();
+    }
+
+    function saveCurrentPreset() {
+      const updated = {
         uni: document.getElementById("dsUni").value.trim(),
         courses: document.getElementById("dsCourses").value.trim(),
         projectPlay: document.getElementById("dsProjectPlay").value.trim(),
         restCadence: document.getElementById("dsRestCadence").value,
         restDay: document.getElementById("dsRestDay").value
       };
+      state.dataset = updated;
+      state.presets[state.activePreset || "standard"] = { ...updated };
       saveState();
-      alert("Dataset saved!");
+      alert("Routine preset saved!");
     }
 
     function generateWeeklyTasksFromDataset() {
-      saveDatasetOnly();
-      const { uni, courses, projectPlay, restCadence, restDay } = state.dataset;
-      const generated = [];
-
-      const uniLines = uni.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
-      const courseLines = courses.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
-      const projLines = projectPlay.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
-
-      DAYS.forEach((day, idx) => {
-        if (day === restDay && restCadence === "weekly") {
-          generated.push({
-            id: "gen_" + day + "_rest_" + idx,
-            day,
-            category: "Rest / Movie / Outing",
-            title: "Scheduled Weekly Rest / Movie / Outing Day",
-            xp: 35,
-            status: "pending",
-            proofPhoto: "",
-            note: "",
-            reason: ""
-          });
-          return;
-        }
-
-        if (day !== "Sat" && day !== "Sun") {
-          const uItem = uniLines[idx % Math.max(1, uniLines.length)] || "University lectures & lab prep";
-          generated.push({
-            id: "gen_" + day + "_uni_" + idx,
-            day,
-            category: "University",
-            title: uItem,
-            xp: 40,
-            status: "pending",
-            proofPhoto: "",
-            note: "",
-            reason: ""
-          });
-        }
-
-        const cItem = courseLines[idx % Math.max(1, courseLines.length)] || "Online course study & practice";
-        generated.push({
-          id: "gen_" + day + "_course_" + idx,
-          day,
-          category: "Online Course",
-          title: cItem,
-          xp: 50,
-          status: "pending",
-          proofPhoto: "",
-          note: "",
-          reason: ""
-        });
-
-        const pItem = projLines[idx % Math.max(1, projLines.length)] || "Project sprint & cricket/play fresh-mind session";
-        generated.push({
-          id: "gen_" + day + "_proj_" + idx,
-          day,
-          category: day === "Sat" || day === "Sun" ? "Rest / Movie / Outing" : "Project / Cricket Vision",
-          title: pItem,
-          xp: 45,
-          status: "pending",
-          proofPhoto: "",
-          note: "",
-          reason: ""
-        });
-      });
-
-      state.tasks = generated;
+      const updated = {
+        uni: document.getElementById("dsUni").value.trim(),
+        courses: document.getElementById("dsCourses").value.trim(),
+        projectPlay: document.getElementById("dsProjectPlay").value.trim(),
+        restCadence: document.getElementById("dsRestCadence").value,
+        restDay: document.getElementById("dsRestDay").value
+      };
+      state.dataset = updated;
+      state.presets[state.activePreset || "standard"] = { ...updated };
+      state.tasks = buildTasksFromConfig(updated, state.afternoonMode, state.examMode);
       saveState();
       switchTab("quests", document.querySelector('.nav-btn[data-tab="quests"]'));
     }
@@ -862,7 +919,6 @@
       }[m]));
     }
 
-    // PWA install prompt & manifest setup
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
